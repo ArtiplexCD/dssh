@@ -1,0 +1,28 @@
+server:
+  listen_address: 0.0.0.0:2222
+  tcpip_services:
+    25: SMTP
+    80: HTTP
+    110: POP3
+    587: SMTP
+    8080: HTTP
+
+logging:
+  file: null
+  json: true
+  timestamps: true
+  debug: false
+
+auth:
+  no_auth: false
+  max_tries: 0
+  password_auth:
+    enabled: true
+    accepted: true
+  public_key_auth:
+    enabled: true
+    accepted: false
+
+ssh_proto:
+  version: SSH-2.0-OpenSSH_8.9p1
+  banner: null

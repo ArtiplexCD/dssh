@@ -1,0 +1,39 @@
+# Cowrie honeypot Docker image for the dynamic honeynet project.
+#
+# Build:  docker build -t cowrie:latest ./docker/
+# The image is started with --network none; networking is wired in
+# manually by scripts/docker_clone.sh using a veth pair + OVS.
+
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        libssl-dev \
+        libffi-dev \
+        build-essential \
+        python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -s /bin/bash cowrie
+
+USER cowrie
+WORKDIR /home/cowrie
+
+RUN git clone --depth 1 https://github.com/cowrie/cowrie.git \
+    && cd cowrie \
+    && python3 -m venv cowrie-env \
+    && cowrie-env/bin/pip install --no-cache-dir --upgrade pip wheel setuptools \
+    && cowrie-env/bin/pip install --no-cache-dir -r requirements.txt \
+    && cowrie-env/bin/pip install --no-cache-dir -e . \
+    && cp etc/cowrie.cfg.dist etc/cowrie.cfg \
+    && mkdir -p var/log/cowrie var/run
+
+RUN cd /home/cowrie/cowrie \
+    && sed -i 's|^#\?\s*listen_port\s*=.*|listen_port = 2222|'  etc/cowrie.cfg \
+    && sed -i 's|^#\?\s*hostname\s*=.*|hostname = svr04|'       etc/cowrie.cfg \
+    && sed -i 's|^#\?\s*log_path\s*=.*|log_path = var/log/cowrie|' etc/cowrie.cfg
+
+WORKDIR /home/cowrie/cowrie
+
+CMD ["/home/cowrie/cowrie/cowrie-env/bin/twistd", \
+     "-n", "--pidfile=", "cowrie"]

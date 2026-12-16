@@ -1,0 +1,26 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        wget \
+        ca-certificates \
+        netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -r -s /sbin/nologin -d /var/lib/sshesame -M sshesame
+
+ARG SSHESAME_VERSION=v0.0.39
+RUN wget -q -O /usr/local/bin/sshesame \
+      "https://github.com/jaksi/sshesame/releases/download/${SSHESAME_VERSION}/sshesame-linux-amd64" \
+    && chmod +x /usr/local/bin/sshesame \
+    && /usr/local/bin/sshesame -h 2>&1 | head -3
+
+RUN mkdir -p /var/lib/sshesame && chown sshesame:sshesame /var/lib/sshesame
+RUN mkdir -p /var/log/sshesame && chown sshesame:sshesame /var/log/sshesame
+
+COPY --chown=root:root sshesame.yaml /etc/sshesame.yaml
+
+USER sshesame
+
+CMD ["/usr/local/bin/sshesame", \
+     "-config", "/etc/sshesame.yaml", \
+     "-data_dir", "/var/lib/sshesame"]

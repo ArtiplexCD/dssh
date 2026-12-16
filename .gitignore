@@ -1,0 +1,20 @@
+# Ignore all in Images directory due to it being large
+images/*
+
+# Exclude snapshots and other large files if needed
+snapshots/
+tmp/
+results*/
+
+# General patterns for VM images
+*.ext4
+*.squashfs
+*.bin
+*.gz
+
+# General things to ignore
+.env
+.venv/
+.venv/pyvenv.cfg
+__pycache__
+.DS_Store
